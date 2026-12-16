@@ -1,0 +1,40 @@
+body {
+    background-color: #f4f6fb;
+}
+
+.stat-card {
+    border-width: 0 0 0 5px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.stat-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.filter-form .form-label {
+    font-size: 0.85rem;
+    margin-bottom: 0.2rem;
+    color: #495057;
+}
+
+.task-table {
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.task-table td {
+    font-size: 0.95rem;
+}
+
+.row-done .fw-semibold {
+    text-decoration: line-through;
+    color: #6c757d;
+}

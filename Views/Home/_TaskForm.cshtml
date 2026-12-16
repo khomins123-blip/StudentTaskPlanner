@@ -1,0 +1,65 @@
+@model StudyTask
+@{
+    List<Subject> subjects = ViewBag.Subjects;
+    List<string> errors = ViewBag.Errors;
+}
+
+@if (errors != null && errors.Count > 0)
+{
+    <div class="alert alert-danger">
+        <div class="fw-semibold mb-1">Виправте помилки у формі:</div>
+        <ul class="mb-0">
+            @foreach (string e in errors)
+            {
+                <li>@e</li>
+            }
+        </ul>
+    </div>
+}
+
+<div class="mb-3">
+    <label class="form-label" for="title">Назва завдання *</label>
+    <input class="form-control" id="title" name="title" value="@Model.Title" maxlength="150"
+           placeholder="Наприклад: Лабораторна робота №6" />
+</div>
+
+<div class="mb-3">
+    <label class="form-label" for="description">Опис</label>
+    <textarea class="form-control" id="description" name="description" rows="3">@Model.Description</textarea>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label class="form-label" for="subjectId">Дисципліна *</label>
+        <select class="form-select" id="subjectId" name="subjectId">
+            @foreach (Subject s in subjects)
+            {
+                <option value="@s.Id" selected="@(s.Id == Model.SubjectId)">@s.Name (@s.Teacher)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="deadline">Дедлайн *</label>
+        <input type="datetime-local" class="form-control" id="deadline" name="deadline"
+               value="@Model.Deadline.ToString("yyyy-MM-ddTHH:mm")" />
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <label class="form-label" for="priority">Пріоритет</label>
+        <select class="form-select" id="priority" name="priority">
+            <option value="1" selected="@(Model.Priority == TaskPriority.Low)">Низький</option>
+            <option value="2" selected="@(Model.Priority == TaskPriority.Medium)">Середній</option>
+            <option value="3" selected="@(Model.Priority == TaskPriority.High)">Високий</option>
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="status">Статус</label>
+        <select class="form-select" id="status" name="status">
+            <option value="0" selected="@(Model.Status == StudyTaskStatus.New)">Нове</option>
+            <option value="1" selected="@(Model.Status == StudyTaskStatus.InProgress)">В процесі</option>
+            <option value="2" selected="@(Model.Status == StudyTaskStatus.Done)">Виконано</option>
+        </select>
+    </div>
+</div>

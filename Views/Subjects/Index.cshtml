@@ -1,0 +1,61 @@
+@model DataTable
+@{
+    ViewData["Title"] = "Дисципліни";
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <h4 class="mb-3">Навчальні дисципліни</h4>
+        <table class="table table-hover align-middle bg-white">
+            <thead class="table-light">
+                <tr>
+                    <th>№</th>
+                    <th>Назва</th>
+                    <th>Викладач</th>
+                    <th class="text-center">Завдань</th>
+                    <th class="text-end">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int number = 1; }
+                @foreach (DataRow row in Model.Rows)
+                {
+                    long taskCount = Convert.ToInt64(row["TaskCount"]);
+                    <tr>
+                        <td>@number</td>
+                        <td class="fw-semibold">@row["Name"]</td>
+                        <td>@row["Teacher"]</td>
+                        <td class="text-center"><span class="badge bg-primary-subtle text-primary-emphasis">@taskCount</span></td>
+                        <td class="text-end">
+                            <form method="post" asp-action="Delete" asp-route-id="@row["Id"]" class="d-inline"
+                                  onsubmit="return confirm('Видалити дисципліну?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                            </form>
+                        </td>
+                    </tr>
+                    number++;
+                }
+            </tbody>
+        </table>
+        <p class="small text-muted">Дисципліну, до якої прив'язані завдання, видалити не можна.</p>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white"><h5 class="mb-0">Додати дисципліну</h5></div>
+            <div class="card-body">
+                <form method="post" asp-action="Add">
+                    <div class="mb-3">
+                        <label class="form-label" for="name">Назва *</label>
+                        <input class="form-control" id="name" name="name" maxlength="100" placeholder="Наприклад: Фізика" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="teacher">Викладач</label>
+                        <input class="form-control" id="teacher" name="teacher" placeholder="ПІБ викладача" />
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Додати</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

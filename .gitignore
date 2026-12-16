@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+.DS_Store
+*.user
+*.db
+*.db-shm
+*.db-wal
+*.sqbpro
+.env

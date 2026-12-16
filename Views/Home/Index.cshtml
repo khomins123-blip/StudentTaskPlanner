@@ -1,0 +1,155 @@
+@model IndexViewModel
+@{
+    ViewData["Title"] = "Мої завдання";
+}
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<!-- Картки статистики -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card stat-card border-primary"><div class="card-body">
+            <div class="stat-label">Усього завдань</div>
+            <div class="stat-value text-primary">@Model.Stats.Total</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card border-success"><div class="card-body">
+            <div class="stat-label">Виконано</div>
+            <div class="stat-value text-success">@Model.Stats.Done</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card border-danger"><div class="card-body">
+            <div class="stat-label">Прострочено</div>
+            <div class="stat-value text-danger">@Model.Stats.Overdue</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card border-info"><div class="card-body">
+            <div class="stat-label">Відсоток виконання</div>
+            <div class="stat-value text-info">@Model.Stats.DonePercent.ToString("0.#")%</div>
+            <div class="progress mt-2" style="height: 6px;">
+                <div class="progress-bar bg-info" style="width: @Model.Stats.DonePercent.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+            </div>
+        </div></div>
+    </div>
+</div>
+
+<!-- Форма фільтрації та сортування (GET-запит, параметри потрапляють в адресу) -->
+<form method="get" asp-action="Index" class="card card-body mb-4 filter-form">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label" for="subjectId">Дисципліна</label>
+            <select class="form-select" id="subjectId" name="subjectId">
+                <option value="0">Усі дисципліни</option>
+                @foreach (Subject s in Model.Subjects)
+                {
+                    <option value="@s.Id" selected="@(s.Id == Model.SubjectId)">@s.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="status">Статус</label>
+            <select class="form-select" id="status" name="status">
+                <option value="-1" selected="@(Model.Status == -1)">Усі</option>
+                <option value="0" selected="@(Model.Status == 0)">Нове</option>
+                <option value="1" selected="@(Model.Status == 1)">В процесі</option>
+                <option value="2" selected="@(Model.Status == 2)">Виконано</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="search">Пошук у назві</label>
+            <input class="form-control" id="search" name="search" value="@Model.Search" placeholder="Наприклад: лабораторна" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="sortBy">Сортування</label>
+            <select class="form-select" id="sortBy" name="sortBy">
+                <option value="deadline_asc" selected="@(Model.SortBy == "deadline_asc")">Дедлайн ↑</option>
+                <option value="deadline_desc" selected="@(Model.SortBy == "deadline_desc")">Дедлайн ↓</option>
+                <option value="priority_desc" selected="@(Model.SortBy == "priority_desc")">Пріоритет ↓</option>
+                <option value="priority_asc" selected="@(Model.SortBy == "priority_asc")">Пріоритет ↑</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">Застосувати</button>
+            <a asp-action="Index" class="btn btn-outline-secondary" title="Скинути фільтр">✕</a>
+        </div>
+    </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h5 class="mb-0">Знайдено завдань: @Model.Tasks.Count</h5>
+    <a asp-action="Create" class="btn btn-success">+ Додати завдання</a>
+</div>
+
+@if (Model.Tasks.Count == 0)
+{
+    <div class="alert alert-secondary">За обраними умовами завдань не знайдено.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white task-table">
+            <thead class="table-light">
+                <tr>
+                    <th>Завдання</th>
+                    <th>Дисципліна</th>
+                    <th>Дедлайн</th>
+                    <th>Пріоритет</th>
+                    <th>Статус</th>
+                    <th>Терміновість</th>
+                    <th class="text-end">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (StudyTask t in Model.Tasks)
+                {
+                    string statusClass = "bg-secondary";
+                    if (t.Status == StudyTaskStatus.InProgress) { statusClass = "bg-warning text-dark"; }
+                    if (t.Status == StudyTaskStatus.Done) { statusClass = "bg-success"; }
+
+                    string urgencyClass = "bg-success-subtle text-success-emphasis";
+                    if (t.Urgency == UrgencyLevel.Overdue) { urgencyClass = "bg-danger"; }
+                    if (t.Urgency == UrgencyLevel.Urgent) { urgencyClass = "bg-warning text-dark"; }
+                    if (t.Urgency == UrgencyLevel.Completed) { urgencyClass = "bg-light text-muted border"; }
+
+                    string priorityClass = "text-muted";
+                    if (t.Priority == TaskPriority.Medium) { priorityClass = "text-primary"; }
+                    if (t.Priority == TaskPriority.High) { priorityClass = "text-danger fw-semibold"; }
+
+                    <tr class="@(t.Status == StudyTaskStatus.Done ? "row-done" : "")">
+                        <td>
+                            <div class="fw-semibold">@t.Title</div>
+                            @if (t.Description != "")
+                            {
+                                <div class="small text-muted">@t.Description</div>
+                            }
+                        </td>
+                        <td>@t.SubjectName</td>
+                        <td class="text-nowrap">@t.Deadline.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="@priorityClass">@t.GetPriorityText()</td>
+                        <td><span class="badge @statusClass">@t.GetStatusText()</span></td>
+                        <td><span class="badge @urgencyClass">@t.GetUrgencyText()</span></td>
+                        <td class="text-end text-nowrap">
+                            @if (t.Status != StudyTaskStatus.Done)
+                            {
+                                <form method="post" asp-action="MarkDone" asp-route-id="@t.Id" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Позначити виконаним">✔ Виконано</button>
+                                </form>
+                            }
+                            <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Редагувати</a>
+                            <form method="post" asp-action="Delete" asp-route-id="@t.Id" class="d-inline"
+                                  onsubmit="return confirm('Видалити це завдання?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
